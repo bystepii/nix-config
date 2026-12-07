@@ -70,6 +70,12 @@ in
   da = "direnv allow";
   dr = "direnv reload";
 
+  #-------------notes---------------
+  # capture a one-liner into the current bundle's inbox; `--` keeps the text literal
+  c = "lore capture --";
+  # open a full note in $EDITOR; `lore note [title]`, same bundle resolution as c
+  n = "lore note";
+
   #-------------justfiles---------------
   jr = "just rebuild";
   jrt = "just rebuild-trace";

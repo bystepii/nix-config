@@ -21,6 +21,10 @@
         # nix
         nixpkgs-review
 
+        # notes and tasks
+        backlog-md # Markdown task manager behind `lore`
+        lore # project note bundles
+
         # networking
         nmap
 
@@ -39,10 +43,12 @@
         man-pages-posix
         ;
       inherit (pkgs.unstable)
-        devenv # environment manager
-        mob # mob programming tool
-        opencode # AI coding assistant
         antigravity-cli # AI coding assistant
+        devenv # environment manager
+        graphify # codebase knowledge graph
+        mob # mob programming tool
+        # opencode # AI coding assistant
+        worktrunk # git worktree manager (wt)
         ;
     })
   ];

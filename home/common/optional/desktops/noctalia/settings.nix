@@ -13,7 +13,7 @@
     thickness = 37;
     font_scale = 1.25;
     background_opacity = 0.2;
-    border = "outline";
+    border = "outline_variant";
     border_width = 0;
     radius = 12;
     concave_edge_corners = false;
@@ -57,7 +57,7 @@
           "sysmon-net-rx"
           "sysmon-net-tx"
         ];
-        fill = "surface_variant";
+        fill = "surface_container";
         padding = 6.0;
         opacity = 1.0;
       }

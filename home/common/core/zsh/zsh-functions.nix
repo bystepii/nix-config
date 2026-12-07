@@ -71,5 +71,22 @@
       scrub -p dod $1
       shred -zun 10 -v $1
     }
+
+    # Bare `backlog` resolves the current lore bundle for this command only;
+    # a session-wide BACKLOG_CWD would leak into child shells and agents.
+    function backlog() {
+      local bundle
+      if command -v lore >/dev/null 2>&1 && bundle=$(lore bundle); then
+        BACKLOG_CWD=$bundle command backlog "$@"
+      else
+        command backlog "$@"
+      fi
+    }
+
+    # `bl` is the notes wrapper; Backlog's dynamic completion understands it.
+    function bl() {
+      lore backlog "$@"
+    }
+    compdef _backlog bl
   '';
 }

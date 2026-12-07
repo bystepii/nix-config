@@ -151,10 +151,15 @@
         rec {
           # Expose custom packages
           _module.args.pkgs = pkgs;
-          packages = lib.packagesFromDirectoryRecursive {
-            callPackage = lib.callPackageWith pkgs;
-            directory = ./pkgs;
-          };
+          packages =
+            lib.packagesFromDirectoryRecursive {
+              callPackage = lib.callPackageWith pkgs;
+              directory = ./pkgs;
+            }
+            // {
+              # Not under ./pkgs: it comes from the upstream flake input (overlay).
+              inherit (pkgs) backlog-md;
+            };
           # FIXME: There might be a better way to auto-integrate the introdus formatter
           checks = import ./checks {
             inherit
@@ -210,6 +215,23 @@
       url = "github:BirdeeHub/nix-wrapper-modules";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    # Markdown task manager behind `lore` and the project bundles. Upstream
+    # flake is the supported packaging path; it pins its own nixpkgs on purpose.
+    backlog-md = {
+      url = "github:MrLesk/Backlog.md";
+    };
+    # Obsidian's official Agent Skills (MIT). The repo ships plugin manifests,
+    # not a flake, so it is a plain source copied into ~/.agents/skills.
+    obsidian-skills = {
+      url = "github:obsidianmd/obsidian-skills";
+      flake = false;
+    };
+    # Obsidian community plugin store (obsidianPlugins overlay). newproj copies
+    # the default plugins from here into new vaults.
+    obsidian-extensions = {
+      url = "github:karaolidis/nix-obsidian-extensions";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
     nix-index-database = {
       url = "github:nix-community/nix-index-database";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -253,6 +275,11 @@
     # desktop shell
     noctalia = {
       url = "github:noctalia-dev/noctalia";
+      inputs.nixpkgs.follows = "nixpkgs-unstable";
+    };
+    # opencode
+    opencode = {
+      url = "github:anomalyco/opencode/v2.4.3";
       inputs.nixpkgs.follows = "nixpkgs-unstable";
     };
     #

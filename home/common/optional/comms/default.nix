@@ -3,7 +3,7 @@
   # introdus.signal.enable = true;
 
   home.packages = lib.attrValues {
-    inherit (pkgs)
+    inherit (pkgs.unstable)
       # discord
       vesktop
       #telegram-desktop

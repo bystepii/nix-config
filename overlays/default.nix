@@ -5,6 +5,9 @@
 { inputs, lib, ... }:
 let
   overlays = {
+    # Obsidian community plugin store: pkgs.obsidianPlugins / obsidianThemes
+    obsidian-extensions = inputs.obsidian-extensions.overlays.default;
+
     # Adds my custom packages
     # FIXME: Add per-system packages
     additions =
@@ -18,6 +21,16 @@ let
           directory = ../pkgs;
         }
         # Any nixpkgs PRs that aren't upstream yet
+        // {
+          backlog-md =
+            inputs.backlog-md.packages.${final.stdenv.hostPlatform.system}.backlog-md.overrideAttrs
+              (old: {
+                # Upstream ships zsh completions in the source but not in the package.
+                postInstall = (old.postInstall or "") + ''
+                  install -Dm444 ${old.src}/completions/_backlog $out/share/zsh/site-functions/_backlog
+                '';
+              });
+        }
         // {
           lens =
             let

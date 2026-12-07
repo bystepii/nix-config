@@ -21,6 +21,7 @@
         "networkmanager"
         "scanner" # for print/scan"
         "lp" # for print/scan"
+        "dialout" # for serial
       ])
     ];
 }

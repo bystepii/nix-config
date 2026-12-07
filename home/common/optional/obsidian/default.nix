@@ -1,10 +1,5 @@
 { pkgs, lib, ... }:
 let
-  # shortcut: Electron 43 matches Obsidian 1.15.1's bundled 43.8.9; the default
-  # 45 throws "Cannot read properties of undefined (reading 'origin')" when a
-  # vault opens. Drop when nixpkgs pins a compatible Electron.
-  obsidian = pkgs.unstable.obsidian.override { electron = pkgs.unstable.electron_43; };
-
   # nixpkgs-unstable still ships 0.19.6; pin upstream 0.19.13.
   # Drop when pkgs.unstable.defuddle.version >= "0.19.13".
   defuddleSrc = pkgs.unstable.fetchFromGitHub {
@@ -29,7 +24,7 @@ let
 in
 {
   home.packages = [
-    obsidian
+    pkgs.unstable.obsidian
     defuddle
     pkgs.knap
     pkgs.unstable.obsidian-headless
@@ -48,10 +43,10 @@ in
         '.vaults // {} | to_entries[] | select(.value.path == $p) | .key' \
         "$config" 2>/dev/null | head -n 1)
       if [ -n "$id" ]; then
-        exec ${obsidian}/bin/obsidian "obsidian://open?vault=$id"
+        exec ${pkgs.unstable.obsidian}/bin/obsidian "obsidian://open?vault=$id"
       fi
       printf 'obs: %s is not a registered Obsidian vault; use "Open folder as vault" once\n' "$dir" >&2
-      exec ${obsidian}/bin/obsidian 'obsidian://choose-vault'
+      exec ${pkgs.unstable.obsidian}/bin/obsidian 'obsidian://choose-vault'
     '')
   ];
 
