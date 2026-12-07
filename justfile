@@ -43,6 +43,20 @@ check HOST=`hostname` ARGS="":
         --show-trace \
         {{ ARGS }}; \
     fi
+    nix develop -c cargo check --manifest-path pkgs/lore/Cargo.toml --all-targets
+    nix develop -c cargo check --manifest-path pkgs/agent-stack/Cargo.toml --all-targets
+
+# Lint the Rust workspaces with warnings as errors
+[group("checks")]
+lint:
+    nix develop -c cargo clippy --manifest-path pkgs/lore/Cargo.toml --all-targets -- -D warnings
+    nix develop -c cargo clippy --manifest-path pkgs/agent-stack/Cargo.toml --all-targets -- -D warnings
+
+# Test the Rust workspaces
+[group("checks")]
+test:
+    nix develop -c cargo test --manifest-path pkgs/lore/Cargo.toml
+    nix develop -c cargo test --manifest-path pkgs/agent-stack/Cargo.toml
 
 # Rebuild specified host
 [group("building")]
@@ -240,6 +254,8 @@ dev:
 [group("dev")]
 fmt:
     nix fmt --reference-lock-file locks/$(hostname).lock
+    nix develop -c cargo fmt --manifest-path pkgs/lore/Cargo.toml
+    nix develop -c cargo fmt --all --manifest-path pkgs/agent-stack/Cargo.toml
 
 #
 # ========== Noctalia recipes ==========

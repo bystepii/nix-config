@@ -1,0 +1,15 @@
+[package]
+name = "steward"
+description = "Telegram steward for the local OpenCode server"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+anyhow.workspace = true
+clap.workspace = true
+clap_complete.workspace = true
+opencode-api = { path = "../opencode-api" }
+serde_json.workspace = true
+teloxide.workspace = true
+tokio.workspace = true

@@ -15,6 +15,12 @@ in
     default_stages = [ "pre-commit" ];
     # NOTE: Hooks are run in alphabetical order
     hooks = lib.recursiveUpdate (introdusLib.checks.mkPreCommitHooks pkgs formatter) {
+      shellcheck = {
+        # shellcheck 0.11 cannot parse zsh (SC1071/SC2148); this one fixture is
+        # zsh, run by the lore package check. Exclude the file, not the dialect.
+        excludes = [ "^pkgs/lore/tests/completion\\.zsh$" ];
+      };
+
       forbid-submodules = {
         enable = true;
         name = "forbid submodules";

@@ -31,6 +31,11 @@
           attic-client # for attic backup
           yq-go
 
+          cargo # pkgs/lore and pkgs/agent-stack
+          rustc
+          clippy
+          rustfmt
+
           json-diff # noctalia settings diffing
 
           age # bootstrap script
