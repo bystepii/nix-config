@@ -1,0 +1,20 @@
+set shell := ["bash", "-uc"]
+
+# Format, lint, and test
+check: fmt lint test
+
+# Check formatting
+fmt:
+    cargo fmt --check
+
+# Lint with warnings as errors
+lint:
+    cargo clippy --all-targets -- -D warnings
+
+# Run tests
+test:
+    cargo nextest run
+
+# Run the binary
+run:
+    cargo run

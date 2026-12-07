@@ -12,4 +12,7 @@ node_modules
 # Backup files for temporary changes
 *.bk
 
+# Agent brief/log (not published)
+/.agent/
+
 /.git-crypt.key

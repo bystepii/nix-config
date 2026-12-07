@@ -1,0 +1,24 @@
+filters: 'file.inFolder("lore/backlog/tasks")'
+
+properties:
+  note.status:
+    displayName: Status
+  note.priority:
+    displayName: Priority
+
+views:
+  - type: kanban
+    name: "Tasks"
+    groupBy:
+      property: note.status
+      direction: ASC
+    groupOrder:
+      - "To Do"
+      - "In Progress"
+      - "Done"
+    order:
+      - file.name
+      - priority
+    sort:
+      - property: ordinal
+        direction: ASC
