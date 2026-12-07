@@ -1,0 +1,15 @@
+#compdef lore
+
+_lore() {
+    if (( CURRENT > 2 )) && [[ ${words[2]} == backlog ]]; then
+        # shortcut: a leading space before `lore` is not rewritten; completion is empty in that rare form.
+        local line=${BUFFER#lore }
+        local point=$(( CURSOR - 5 ))
+        local -a completions
+        completions=(${(f)"$(backlog completion __complete "$line" "$point" 2>/dev/null)"})
+        _describe 'backlog commands' completions
+        return
+    fi
+    autoload -Uz _lore_clap
+    _lore_clap
+}
