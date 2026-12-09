@@ -3,10 +3,20 @@
   config,
   lib,
   inputs,
+  osConfig,
   ...
 }:
 let
   sopsFolder = (toString inputs.nix-secrets) + "/sops";
+  # One bot per host: Telegram allows a single getUpdates consumer per token,
+  # and both bots post into the same group.
+  telegramToken =
+    {
+      onyx = "steward/onyx-telegram-token";
+      jade = "steward/jade-telegram-token";
+    }
+    .${osConfig.hostSpec.hostName}
+      or (throw "no steward bot token for host ${osConfig.hostSpec.hostName}");
 in
 {
   programs.opencode = {
@@ -56,10 +66,13 @@ in
   ];
 
   sops.secrets = {
-    "steward/telegram-token" = {
+    ${telegramToken} = {
       sopsFile = "${sopsFolder}/shared.yaml";
     };
     "steward/telegram-chat-id" = {
+      sopsFile = "${sopsFolder}/shared.yaml";
+    };
+    "steward/telegram-owner-id" = {
       sopsFile = "${sopsFolder}/shared.yaml";
     };
     "opencode/server-password" = {
@@ -68,8 +81,9 @@ in
   };
 
   sops.templates."steward.env".content = ''
-    TELEGRAM_BOT_TOKEN=${config.sops.placeholder."steward/telegram-token"}
+    TELEGRAM_BOT_TOKEN=${config.sops.placeholder.${telegramToken}}
     TELEGRAM_CHAT_ID=${config.sops.placeholder."steward/telegram-chat-id"}
+    TELEGRAM_OWNER_ID=${config.sops.placeholder."steward/telegram-owner-id"}
   '';
 
   sops.templates."opencode-web.env".content = ''

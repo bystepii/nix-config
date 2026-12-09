@@ -23,6 +23,17 @@ pub enum Command {
     Help,
 }
 
+/// Drop a `@botname` mention from the first token of a command.
+///
+/// With group privacy on, Telegram delivers `/status@jade_steward_bot`; only a
+/// token that starts with `/` is touched, so arguments may keep their `@`.
+fn strip_mention(head: &str) -> &str {
+    if !head.starts_with('/') {
+        return head;
+    }
+    head.split_once('@').map_or(head, |(name, _)| name)
+}
+
 /// Parse `/command` text, tolerating a `@botname` suffix and extra spaces.
 ///
 /// Returns `None` for anything that is not a known command, including a known
@@ -33,7 +44,7 @@ pub fn parse(text: &str) -> Option<Command> {
         Some((head, rest)) => (head, rest),
         None => (text, ""),
     };
-    let head = head.split('@').next().unwrap_or(head);
+    let head = strip_mention(head);
     let name = head.strip_prefix('/')?;
     // Note bodies keep their internal spacing, so they bypass the word split.
     if name == "note" {
@@ -78,7 +89,7 @@ fn name(text: &str) -> Option<&str> {
     let head = text
         .split_once(char::is_whitespace)
         .map_or(text, |(head, _)| head);
-    let head = head.split('@').next().unwrap_or(head);
+    let head = strip_mention(head);
     head.strip_prefix('/').filter(|name| !name.is_empty())
 }
 
@@ -247,6 +258,23 @@ mod tests {
         assert!(!is_known("/unknown"));
         assert!(!is_known("/"));
         assert!(!is_known("hello"));
+    }
+
+    #[test]
+    fn strips_a_group_mention_from_the_first_token_only() {
+        assert_eq!(parse("/status@jade_steward_bot"), Some(Command::Status));
+        assert_eq!(
+            parse("/show@jade_steward_bot ses_1"),
+            Some(Command::Show("ses_1".to_string()))
+        );
+        assert_eq!(parse("/status"), Some(Command::Status));
+        assert_eq!(
+            parse("/note@jade_steward_bot mail me at a@b.c"),
+            Some(Command::Note("mail me at a@b.c".to_string())),
+            "arguments keep their @"
+        );
+        assert!(is_known("/status@jade_steward_bot"));
+        assert!(is_known("/status"));
     }
 
     #[test]

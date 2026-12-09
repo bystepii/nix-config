@@ -89,12 +89,11 @@ async fn run(cli: Cli) -> Result<()> {
         return once(&client, &cli.root).await;
     }
     if cli.digest {
-        let (token, chat_id) = telegram_config()?;
-        return digest(&client, &cli.root, token, chat_id).await;
+        let telegram = telegram_config()?;
+        return digest(&client, &cli.root, telegram.token, telegram.chat_id).await;
     }
 
-    let (token, chat_id) = telegram_config()?;
-    bot_loop(client, &cli.root, token, chat_id).await
+    bot_loop(client, &cli.root, telegram_config()?).await
 }
 
 /// `--check`: validate the environment without contacting Telegram.
@@ -110,23 +109,60 @@ fn check(root: &Path) -> Result<()> {
     Ok(())
 }
 
-fn telegram_config() -> Result<(String, i64)> {
-    let token = std::env::var("TELEGRAM_BOT_TOKEN")
-        .ok()
-        .filter(|value| !value.trim().is_empty())
-        .context("TELEGRAM_BOT_TOKEN is not set")?;
-    let raw_chat_id = std::env::var("TELEGRAM_CHAT_ID")
-        .ok()
-        .filter(|value| !value.trim().is_empty())
-        .context("TELEGRAM_CHAT_ID is not set")?;
-    let chat_id = raw_chat_id
-        .trim()
-        .parse()
-        .context("TELEGRAM_CHAT_ID is not an integer")?;
-    if chat_id <= 0 {
-        bail!("TELEGRAM_CHAT_ID must be a private chat id (positive)");
+/// The Telegram side of the configuration.
+///
+/// `chat_id` is the one group both bots post into (negative for groups);
+/// `owner_id` is the only Telegram user allowed to send commands or press
+/// buttons.
+struct TelegramConfig {
+    token: String,
+    chat_id: i64,
+    owner_id: i64,
+}
+
+fn telegram_config() -> Result<TelegramConfig> {
+    let token = env_required("TELEGRAM_BOT_TOKEN")?;
+    let chat_id = parse_chat_id(&env_required("TELEGRAM_CHAT_ID")?)?;
+    let owner_id = parse_owner_id(&env_required("TELEGRAM_OWNER_ID")?)?;
+    Ok(TelegramConfig {
+        token,
+        chat_id,
+        owner_id,
+    })
+}
+
+fn env_required(name: &str) -> Result<String> {
+    required(name, std::env::var(name).ok())
+}
+
+/// A missing or blank value is a hard error, never a default.
+fn required(name: &str, raw: Option<String>) -> Result<String> {
+    raw.filter(|value| !value.trim().is_empty())
+        .with_context(|| format!("{name} is not set"))
+}
+
+/// The chat is the shared group, so its id is negative.
+fn parse_chat_id(raw: &str) -> Result<i64> {
+    let id = parse_i64("TELEGRAM_CHAT_ID", raw)?;
+    if id >= 0 {
+        bail!("TELEGRAM_CHAT_ID must be the group chat id (negative), got {id}");
     }
-    Ok((token, chat_id))
+    Ok(id)
+}
+
+/// The owner is a user, so its id is positive.
+fn parse_owner_id(raw: &str) -> Result<i64> {
+    let id = parse_i64("TELEGRAM_OWNER_ID", raw)?;
+    if id <= 0 {
+        bail!("TELEGRAM_OWNER_ID must be a positive user id, got {id}");
+    }
+    Ok(id)
+}
+
+fn parse_i64(name: &str, raw: &str) -> Result<i64> {
+    raw.trim()
+        .parse()
+        .with_context(|| format!("{name} is not an integer"))
 }
 
 /// `--once`: one watcher cycle, printed locally, no Telegram traffic.
@@ -226,7 +262,12 @@ async fn fetch_sessions(client: &Client) -> Result<Vec<SessionInfo>> {
     Ok(sessions)
 }
 
-async fn bot_loop(client: Client, root: &Path, token: String, chat_id: i64) -> Result<()> {
+async fn bot_loop(client: Client, root: &Path, telegram: TelegramConfig) -> Result<()> {
+    let TelegramConfig {
+        token,
+        chat_id,
+        owner_id,
+    } = telegram;
     let bot = Bot::new(token.clone());
     let mut delay = Duration::from_secs(1);
     for attempt in 0..5 {
@@ -317,6 +358,7 @@ async fn bot_loop(client: Client, root: &Path, token: String, chat_id: i64) -> R
                         &bot,
                         &client,
                         chat_id,
+                        owner_id,
                         root,
                         &message,
                         &mut registry,
@@ -331,6 +373,7 @@ async fn bot_loop(client: Client, root: &Path, token: String, chat_id: i64) -> R
                         &bot,
                         &client,
                         chat_id,
+                        owner_id,
                         &query,
                         &mut registry,
                         &mut wizards,
@@ -497,9 +540,12 @@ async fn session_title(
     title
 }
 
-/// Chat ids must match the configured one exactly; a missing id is rejected.
-fn authorized(chat_id: Option<i64>, expected: i64) -> bool {
-    chat_id == Some(expected)
+/// Inbound updates are accepted only from the configured chat and the owner.
+///
+/// A group id is negative and a sender id is always positive, so the pair is
+/// compared as two `i64`s; a missing chat or sender is rejected.
+fn authorized(chat: Option<i64>, sender: Option<u64>, expected_chat: i64, owner: i64) -> bool {
+    chat == Some(expected_chat) && sender.and_then(|id| i64::try_from(id).ok()) == Some(owner)
 }
 
 /// Strip the bot token from a diagnostic line before printing it.
@@ -622,6 +668,7 @@ async fn on_message(
     bot: &Bot,
     client: &Client,
     chat_id: i64,
+    owner_id: i64,
     root: &Path,
     message: &Message,
     registry: &mut Registry,
@@ -629,7 +676,8 @@ async fn on_message(
     titles: &mut HashMap<String, String>,
     watcher: &mut Watcher,
 ) -> Result<()> {
-    if !message.chat.is_private() || !authorized(Some(message.chat.id.0), chat_id) {
+    let sender = message.from.as_ref().map(|user| user.id.0);
+    if !authorized(Some(message.chat.id.0), sender, chat_id, owner_id) {
         return Ok(());
     }
     let Some(text) = message.text() else {
@@ -1072,6 +1120,7 @@ async fn on_callback(
     bot: &Bot,
     client: &Client,
     chat_id: i64,
+    owner_id: i64,
     query: &CallbackQuery,
     registry: &mut Registry,
     wizards: &mut Wizards,
@@ -1079,7 +1128,7 @@ async fn on_callback(
     watcher: &mut Watcher,
 ) -> Result<()> {
     let origin_chat = query.message.as_ref().map(|message| message.chat().id.0);
-    if !authorized(origin_chat, chat_id) || query.from.id.0 != chat_id as u64 {
+    if !authorized(origin_chat, Some(query.from.id.0), chat_id, owner_id) {
         return Ok(());
     }
 
@@ -1374,10 +1423,74 @@ mod tests {
     use super::*;
 
     #[test]
-    fn only_the_configured_chat_is_authorized() {
-        assert!(authorized(Some(42), 42));
-        assert!(!authorized(Some(43), 42));
-        assert!(!authorized(None, 42));
+    fn telegram_ids_must_be_well_formed_and_signed() {
+        let missing = required("TELEGRAM_CHAT_ID", None).unwrap_err().to_string();
+        assert!(missing.contains("TELEGRAM_CHAT_ID"), "{missing}");
+        let blank = required("TELEGRAM_CHAT_ID", Some("  ".to_string()))
+            .unwrap_err()
+            .to_string();
+        assert!(blank.contains("not set"), "{blank}");
+        assert!(required("TELEGRAM_CHAT_ID", Some("-100".to_string())).is_ok());
+
+        assert!(parse_chat_id("abc").is_err(), "malformed chat id");
+        assert!(parse_chat_id("0").is_err(), "zero is not a group");
+        let positive = parse_chat_id("42").unwrap_err().to_string();
+        assert!(positive.contains("TELEGRAM_CHAT_ID"), "{positive}");
+        assert!(positive.contains("negative"), "{positive}");
+        assert_eq!(
+            parse_chat_id("-1001234567890").unwrap(),
+            -1001234567890,
+            "a negative group id is accepted"
+        );
+
+        assert!(parse_owner_id("abc").is_err(), "malformed owner id");
+        assert!(parse_owner_id("0").is_err(), "zero is not a user");
+        let negative = parse_owner_id("-42").unwrap_err().to_string();
+        assert!(negative.contains("TELEGRAM_OWNER_ID"), "{negative}");
+        assert!(negative.contains("positive"), "{negative}");
+        assert_eq!(parse_owner_id("42").unwrap(), 42);
+    }
+
+    #[test]
+    fn only_the_configured_chat_and_owner_are_authorized() {
+        let group = -1001234567890;
+        assert!(
+            authorized(Some(group), Some(42), group, 42),
+            "group + owner"
+        );
+        assert!(
+            !authorized(Some(group), Some(43), group, 42),
+            "group + another member"
+        );
+        assert!(
+            !authorized(Some(-1009999), Some(42), group, 42),
+            "owner in another chat"
+        );
+        assert!(authorized(Some(42), Some(42), 42, 42), "private + owner");
+        assert!(
+            !authorized(Some(42), Some(43), 42, 42),
+            "private + non-owner"
+        );
+        assert!(!authorized(None, Some(42), group, 42), "no chat");
+        assert!(!authorized(Some(group), None, group, 42), "no sender");
+    }
+
+    #[test]
+    fn callbacks_need_the_configured_chat_and_the_owner() {
+        let group = -1001234567890;
+        assert!(authorized(Some(group), Some(42), group, 42));
+        assert!(
+            !authorized(Some(group), Some(43), group, 42),
+            "another member pressing a button"
+        );
+        assert!(
+            !authorized(None, Some(42), group, 42),
+            "an inaccessible origin message is rejected"
+        );
+        assert!(
+            !authorized(Some(42), Some(42), group, 42),
+            "the owner in a private chat is not the configured group"
+        );
     }
 
     #[test]
