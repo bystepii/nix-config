@@ -20,6 +20,8 @@
           "kitty.nix"
           "yazi.nix"
           "development"
+          "agents/"
+          "opencode/"
           "introdus-xdg.nix"
           "sops.nix"
           "keepassxc"
