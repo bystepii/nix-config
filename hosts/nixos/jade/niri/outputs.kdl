@@ -15,3 +15,10 @@ output "eDP-1" {
     scale 1.0
     position x=4480 y=360
 }
+// Virtual output for Sunshine/Moonlight (niri PR #3800)
+output "sunshine" {
+    create-virtual
+    mode "1920x1080@60.000"
+    scale 1.0
+    position x=6400 y=360
+}

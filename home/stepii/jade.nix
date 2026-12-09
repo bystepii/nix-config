@@ -25,6 +25,7 @@
           "introdus-xdg.nix"
           "sops.nix"
           "keepassxc"
+          "sunshine"
           "docker.nix"
         ])
     )
