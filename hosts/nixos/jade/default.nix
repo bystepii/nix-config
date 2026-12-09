@@ -75,6 +75,33 @@
   # Enable boltclt
   services.hardware.bolt.enable = true;
 
+  # Sunshine game streaming to the TV over Moonlight (LAN only)
+  networking.firewall.allowedTCPPorts = [
+    47984
+    47989
+    47990
+    48010
+  ];
+  networking.firewall.allowedUDPPorts = [
+    47998
+    47999
+    48000
+    48002
+    48010
+  ];
+
+  # Avahi mDNS so Moonlight auto-discovers Sunshine (_nvstream._tcp).
+  # NixOS disables publishing by default, which makes every service
+  # registration fail with "Not permitted".
+  services.avahi = {
+    enable = true;
+    openFirewall = true;
+    publish = {
+      enable = true;
+      userServices = true;
+    };
+  };
+
   introdus.niri.enable = true;
   introdus.services.silent-sddm.enable = true;
   introdus.services.silent-sddm.theme = "default";
