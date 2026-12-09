@@ -29,9 +29,10 @@ in
       in
       oc.override {
         node_modules = oc.node_modules.override {
-          hash = "sha256-IQmeXlaBODwO8oIGeQuQYiSRRKqVwo2P8UpRsYfFhAg=";
+          hash = "sha256-a/ywqCM2zDe9l/otOtD+sap5uxYa3DjOotpPiZeEXp4=";
         };
       };
+    # package = inputs.opencode.packages.${pkgs.stdenv.hostPlatform.system}.opencode;
 
     context = ../agents/AGENTS.md;
     agents = ./agents;
