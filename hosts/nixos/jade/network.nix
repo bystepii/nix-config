@@ -7,6 +7,11 @@
 
   networking = {
     useDHCP = lib.mkDefault true;
-    networkmanager.enable = true;
+    networkmanager = {
+      enable = true;
+      wifi.powersave = false;
+    };
   };
+
+  boot.kernelParams = [ "cfg80211.ieee80211_regdom=ES" ];
 }
