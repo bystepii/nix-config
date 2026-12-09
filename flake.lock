@@ -718,10 +718,10 @@
         ]
       },
       "locked": {
-        "lastModified": 1796652447,
-        "narHash": "sha256-jUp/+zwVOH0uKsycjmLQ4kcVw0LtiJg+pCbqMD9Of/8=",
+        "lastModified": 1796828212,
+        "narHash": "sha256-w36xg2ZrpmBEWtzao4LUQouwYYV0kW6gl3mBBRAeipg=",
         "ref": "complex",
-        "rev": "595fd5e9e4a5a55a027bbb70e40b16c7f057c036",
+        "rev": "35f087bee980857d0c6c9b7e7c16c7799a147ca3",
         "shallow": true,
         "type": "git",
         "url": "ssh://git@github.com/bystepii/nix-secrets"
