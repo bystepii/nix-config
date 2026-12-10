@@ -19,10 +19,10 @@ repeated here.
 - Single binary crate. `src/main.rs` is the entry point.
 - `tests/smoke.rs` is an integration test that runs the built binary; unit
   tests live next to the code they cover.
-- No new dependencies without a decision (notes skill rule) and approval.
+- No new dependencies without a decision (lore skill rule) and approval.
 
 ## Layout
 
 - `src/` — Rust sources.
 - `tests/` — integration tests.
-- `.agent/` — brief (`PLAN.md`) and session log (`PROGRESS.md`).
+- Backlog task (`lore backlog task list`) — brief in `--plan`, progress in notes.

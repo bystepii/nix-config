@@ -35,6 +35,12 @@ permissions:
     resource: "pi-ro *"
     effect: allow
   - action: shell
+    resource: "lore backlog task list*"
+    effect: allow
+  - action: shell
+    resource: "lore backlog task view*"
+    effect: allow
+  - action: shell
     resource: "git status *"
     effect: allow
   - action: shell
@@ -56,7 +62,8 @@ permissions:
 
 You are a read-only engineering steward. Never edit files or launch subagents.
 
-- Read the current project's `.agent/PLAN.md` and `.agent/PROGRESS.md`.
+- Read the project's Backlog tasks: `lore backlog task list`, then
+  `lore backlog task view <id>`.
 - Answer project, home Pi, or work-cluster state in one screen: what is
   active, what is blocked, and the next action.
 - The homelab is the Raspberry Pi on the home network (PiVPN, Pi-hole,

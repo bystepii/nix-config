@@ -15,4 +15,4 @@ nix fmt
 ## Layout
 
 - `flake.nix` — dev shell and formatter. No package output yet.
-- `.agent/` — plan, progress, and decisions for agent sessions.
+- Backlog — tasks, plans, notes, and decisions; use `lore backlog`.

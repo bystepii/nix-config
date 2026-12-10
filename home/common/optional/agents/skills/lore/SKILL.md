@@ -146,9 +146,9 @@ writes nothing.
 | `decision` | a choice with its context and consequences (`Context`, `Decision`, `Consequences`) |
 | `spec` | requirements and design before building (`Requirements`, `Design`, `Open questions`) |
 
-That table is the whole set of note types. A task belongs in Backlog.md, a
-plan in `.agent/PLAN.md`, active work on the board, and durable documentation
-in the repo's own docs; none of those are note types.
+That table is the whole set of note types. A task belongs in Backlog.md with
+its plan in the task `--plan` and progress in its notes (`--append-notes`), and
+durable documentation in the repo's own docs; none of those are note types.
 
 Template:
 
@@ -223,9 +223,7 @@ For the task workflow run `lore backlog instructions overview`.
 One decision, one home; never create a second log. The global contract carries
 the short rule; this section is the detail.
 
-- If `<repo>/.agent/DECISIONS.md` exists, append there. Legacy repos only; do
-  not create a new one.
-- Otherwise record it in the repo's Backlog bundle:
+- Record it in the repo's Backlog bundle:
   `lore backlog decision create "<title>" --context … --decision … --consequences … --alternatives …`.
 - Cross-project or personal decisions: `lore note --type decision` in the hub.
 
@@ -233,10 +231,8 @@ the short rule; this section is the detail.
 
 | Thing | Home |
 |---|---|
-| Task | Backlog (`lore backlog`) |
-| Project decision | `.agent/DECISIONS.md` (legacy only) or a Backlog decision |
+| Task | Backlog (`lore backlog`), plan in `--plan`, progress in notes |
+| Project decision | Backlog decision (`lore backlog decision create`) |
 | Project doc | Backlog doc, or the repo's `docs/` |
 | Personal note | typed note (`lore note --type ...`) |
-| Plan | `.agent/PLAN.md` (brief) |
-| Session log | `.agent/PROGRESS.md` (append-only) |
 | Session retro | typed note via `lore note`; the raw export stays in `~/.cache/opencode-retros/` |

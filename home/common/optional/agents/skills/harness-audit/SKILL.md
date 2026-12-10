@@ -28,7 +28,7 @@ Not for code review (`review`), security (`security`), or general debugging.
 |---|---|---|
 | 1 | System prompt: `~/.agents/AGENTS.md`, agent `.md` | conflicting rules, bloat, an agent body overriding the contract |
 | 2 | Session history | stale turns replayed as current state |
-| 3 | Notes/retro memory: `lore/`, `lore recall`, `PROGRESS.md`, retro notes | old topics injected; agent assertions persisted as facts |
+| 3 | Notes/retro memory: `lore/`, `lore recall`, task notes | old topics injected; agent assertions persisted as facts |
 | 4 | Compaction/distillation: `settings.nix` `compaction`, summaries | a summary treated as evidence; details lost |
 | 5 | Active recall: `lore recall`, `agentctl instructions` | recalled text duplicated across prompt, history, memory |
 | 6 | Tool selection: global + agent `permissions`, enabled tools | wrong tool, required tool skipped, overlapping tools |

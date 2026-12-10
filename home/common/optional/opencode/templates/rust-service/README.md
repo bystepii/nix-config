@@ -27,4 +27,4 @@ nix build    # packages.default; requires Cargo.lock
 - `src/main.rs` — axum service with `GET /health`, `TraceLayer` tracing, and
   graceful shutdown.
 - `tests/smoke.rs` — package metadata check.
-- `.agent/` — plan, progress, and decisions for agent sessions.
+- Backlog — tasks, plans, notes, and decisions; use `lore backlog`.

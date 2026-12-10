@@ -1,20 +1,24 @@
 ---
 name: Planning
-description: Use when starting a project session, updating plan/progress files, or handing off work before compaction.
+description: Use when starting a project session, writing task plans, or handing off work before compaction.
 ---
 
 # Planning
 
-- PLAN is the brief: goal, constraints, task IDs, blockers, next action.
-- Tasks live in Backlog; `lore backlog task list` lists them. Link task IDs;
-  do not duplicate task text in PLAN.
-- PLAN front matter: `project`, `status`, `needs_decision`, `updated`; steward
-  and agentctl read it.
-- Read the plan and progress at the start of every session.
-- Update the brief at milestones and before ending a session.
+- Pick a Backlog task or create one: `lore backlog task list`,
+  `lore backlog task create "<title>" --ac "..."`. The task holds the brief.
+- Decompose into as many tasks as the work needs; link order with
+  `--dep <id>`; a milestone is optional. Link task IDs; do not duplicate task
+  text in the plan.
+- Write each brief into its task with
+  `lore backlog task edit <id> --plan "<goal, constraints, steps, blockers, next action>"`.
+  The `plan` agent is read-only: it returns the brief in its final message, and
+  the implementing session (or the user) records it this way before
+  implementation.
+- Get approval before implementing.
 - Project decisions follow the decision rule in the lore skill.
-- Write a handoff entry in `PROGRESS.md` before compaction.
-- One session per task; do not interleave unrelated work.
+- A session may work through several related tasks and decompose the work into
+  several tasks; keep unrelated work in separate sessions.
 - Coordinate, do not work: delegate recon to `explore` and design to `design`
   (strict `plan`) or inspect directly (`plan-quick`). Subagents report blockers
   and never ask (`question` denied); a child that returns empty or fails gets
@@ -38,7 +42,7 @@ Turn the task into a dependency graph before starting work.
 - Split into lanes; mark each `parallel`, `sequential`, or `gated`.
 - Only parallel lanes whose write surfaces do not collide: separate files,
   worktrees (`wt switch --create`), branches, or services.
-- Record it in PLAN before delegating:
+- Record it on the task as notes before delegating:
 
   ```text
   Lane | Parallel? | Write surface | Risk | Verification

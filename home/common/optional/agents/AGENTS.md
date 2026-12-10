@@ -32,9 +32,10 @@ reading files.
 
 ## Workflow
 
-- Read `.agent/PLAN.md` and `.agent/PROGRESS.md` before changing anything.
-  PLAN is the brief: goal, constraints, task IDs, blockers, next action. Tasks
-  live in Backlog; do not duplicate them in PLAN.
+- Start from a Backlog task (`lore backlog task list`, then
+  `lore backlog task view <id>`). The task holds the description, acceptance
+  criteria, implementation plan, and notes. Never key work by a repo-global
+  plan file.
 - Understand the current state, then plan before editing. The planning agent is
   read-only and must not modify code.
 - Work in small steps. Keep changes to one concern. Commit only through
@@ -43,15 +44,16 @@ reading files.
 - Run the narrowest useful check after each step: formatter, linter, then tests.
 - Definition of done: `nix flake check`, formatter clean, linter clean, tests
   pass, and real command output pasted in the report.
-- Append one line to `PROGRESS.md` at each milestone, linking the
-  task/decision ID. Update `PLAN.md` at milestones and before ending a session.
+- Record milestones on the task with
+  `lore backlog task edit <id> --append-notes "..."`, and add the final summary
+  when done.
 - Never run `home-manager switch` or `nixos-rebuild` unless explicitly asked;
   evaluate or build the target instead.
-- When blocked, set `needs_decision: true` in `PLAN.md` and ask one one-line
-  question. Do not guess.
+- When blocked, record the blocker on the task, then ask one one-line question.
+  Do not guess.
 - Compact at phase boundaries: after research or planning, after debugging,
-  after abandoning an approach. Never mid-implementation. Write the plan and
-  the open decision to a file before compacting.
+  after abandoning an approach. Never mid-implementation. Persist the plan and
+  the open decision on the task before compacting.
 
 ## Coordination
 
@@ -61,8 +63,8 @@ reading files.
 - Subagents report blockers, findings, and failures. They never ask the user:
   `question` is denied in every subagent; the parent asks.
 - One agent role per session or fork. Fork only to try an alternative within the
-  same role, never to switch roles. Record the session and fork IDs in
-  `PROGRESS.md` when a fork is opened.
+  same role, never to switch roles. Record the session and fork IDs in the task
+  notes when a fork is opened.
 - A child that returns empty or failed gets one fallback to the other free model
   (`explore-alt`, `verify-alt`, `ops-ro-alt`). If that also fails, stop and ask.
 - Step budgets are hard stops. Report the blocker at the budget; do not take
@@ -85,7 +87,7 @@ reading files.
 - Obsidian vault work: load `obsidian-markdown` for note syntax, `obsidian-bases`
   for `.base` views, `json-canvas` for `.canvas`, `obsidian-cli` for vault
   operations.
-- Tasks are Backlog.md files inside a bundle; use `lore backlog` (or `bl`)
+- Tasks are Backlog.md files inside a bundle; use `lore backlog`.
 - Start a new repo with `newproj new <template> <name>`; in an empty directory
   `newproj new <template> <name> --here` scaffolds into it. Both attempt to
   create the `lore/` bundle (a failure warns and the scaffold continues), so
@@ -93,8 +95,8 @@ reading files.
   and `backlog` are installed.
 - A repo with no bundle (created by hand): run `newproj adopt`; it defaults the
   slug to the directory basename and delegates to `lore new` + `lore move`.
-- Decisions: `.agent/DECISIONS.md` if the repo already has one; otherwise a
-  Backlog decision. Never create `.agent/DECISIONS.md` in a new repo.
+- Decisions are Backlog decision records only:
+  `lore backlog decision create "<title>" --context … --decision … --consequences …`.
 
 ## Boundaries
 

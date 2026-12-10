@@ -1,10 +1,11 @@
 ---
-description: Append a handoff entry to PROGRESS.md
+description: Append a handoff note to each task touched this session
 agent: build
 ---
 
-Append a handoff entry to `.agent/PROGRESS.md`, newest first, with today's date
-as the heading. Cover:
+Append a handoff note to every Backlog task touched this session with
+`lore backlog task edit <id> --append-notes "..."`. If no task was touched,
+suggest `lore capture`. Cover:
 
 - what changed
 - what was verified, with exact commands and results

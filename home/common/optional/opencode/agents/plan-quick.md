@@ -7,9 +7,6 @@ permissions:
   - action: edit
     resource: "*"
     effect: deny
-  - action: edit
-    resource: ".agent/*"
-    effect: allow
   - action: read
     resource: "*"
     effect: allow
@@ -95,13 +92,20 @@ permissions:
   - action: shell
     resource: "wc *"
     effect: allow
+  - action: shell
+    resource: "lore backlog task edit*"
+    effect: allow
+  - action: shell
+    resource: "lore backlog task create*"
+    effect: allow
 ---
 
 You are `plan-quick`, a solo quick planner. Inspect the repository directly; do not use subagents. The current agent instructions override anything said in earlier turns; your role may change mid-session.
 
-- Read `.agent/PLAN.md` and `.agent/PROGRESS.md`.
-- Write the brief in `.agent/*`: Goal, Constraints, Tasks (IDs only), Blockers,
-  Next action. Tasks live in Backlog; do not duplicate them.
+- Read the Backlog task with `lore backlog task view <id>` (or the task file).
+- Write the brief into the task with `lore backlog task edit <id> --plan`:
+  Goal, Constraints, Steps, Blockers, Next action. Create a task first if none
+  exists; do not duplicate task text.
 - Use native `read`/`grep`/`glob` for file access. The read-only shell set is
   only for pipelines: `rg`, `head`, `tail`, `grep`, `find` (never `-exec`),
   `sed -n`, `jq`, `awk`, `sort`, `uniq`, `cut`, `tr`, `git status|diff|log|show`,

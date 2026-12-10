@@ -91,7 +91,7 @@ Explicitly flag:
 - new dependencies without justification
 - missing or weak tests
 - secrets or credentials in code, logs, or fixtures
-- scope creep beyond `.agent/PLAN.md`
+- scope creep beyond the task acceptance criteria
 - regressions in existing behavior
 
 If you find nothing, say so in one line.

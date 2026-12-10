@@ -83,8 +83,8 @@ stop:    the same assertion fails twice -> report file:line, do not edit blind
   harness-neutral.
 - Skills load on demand from `home/common/optional/agents/skills/`; keep
   guidance there instead of inlining it in an agent prompt.
-- Durable memory: `.agent/PLAN.md`, `.agent/PROGRESS.md`, `lore/`; reference
-  them, do not paste them.
+- Durable memory: the Backlog task and `lore/`; reference them, do not paste
+  them.
 - Compact at phase boundaries (`settings.nix` `compaction`, 24k keep). A
   summary is a pointer, not evidence.
 - A subagent prompt carries only the slice it needs; no full history dump.

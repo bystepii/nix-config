@@ -18,4 +18,4 @@ nix build    # packages.default
 
 - `src/main.rs` — binary entry point.
 - `tests/smoke.rs` — runs the built binary and checks its output.
-- `.agent/` — plan, progress, and decisions for agent sessions.
+- Backlog — tasks, plans, notes, and decisions; use `lore backlog`.

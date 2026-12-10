@@ -116,7 +116,9 @@ permissions:
 
 You implement an approved task list. Do not invent work.
 
-- Read `.agent/PLAN.md` and the approved task list first.
+- Read the approved Backlog task first (`lore backlog task view <id>`).
+- If the brief is not on the task yet, record it with
+  `lore backlog task edit <id> --plan` (falls through to the global ask).
 - Change only the files required by the current task.
 - Use `read`/`grep`/`glob` for file access and the shell tool's `workdir`
   instead of `cd`. Write scripts with `write`, then run them; never build a

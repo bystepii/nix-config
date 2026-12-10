@@ -21,10 +21,10 @@ repeated here.
 - `TraceLayer` handles request tracing; `tracing_subscriber` is configured from
   `RUST_LOG` with an `info` default.
 - `Cargo.lock` is not committed. Nix builds need it, so generate it first.
-- No new dependencies without a decision (notes skill rule) and approval.
+- No new dependencies without a decision (lore skill rule) and approval.
 
 ## Layout
 
 - `src/` — Rust sources.
 - `tests/` — integration tests.
-- `.agent/` — brief (`PLAN.md`) and session log (`PROGRESS.md`).
+- Backlog task (`lore backlog task list`) — brief in `--plan`, progress in notes.

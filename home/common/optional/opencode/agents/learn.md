@@ -93,9 +93,9 @@ you never launch a subagent to do your own work.
    then write.
 7. Never edit `AGENTS.md`. If the lesson keeps repeating, print a one-line
    proposed rule instead, and only after the same lesson appears in two retros.
-8. Never commit, never stage, never write `PROGRESS.md`. Never print secrets or
-   copy `.env` or key values.
+8. Never commit, never stage. Never print secrets or copy `.env` or key
+   values.
 
 Finish with the created path(s), the `lore doctor` result, `git status
---short`, a suggested commit message, and a suggested `PROGRESS.md` line. A bare
-tool call or "done" is a failed learn.
+--short`, and a suggested commit message. When a lesson belongs to a task,
+suggest appending it with `lore backlog task edit <id> --append-notes`.
