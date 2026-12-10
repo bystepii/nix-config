@@ -45,6 +45,24 @@ permissions:
     resource: "*"
     effect: allow
   - action: shell
+    resource: "head *"
+    effect: allow
+  - action: shell
+    resource: "tail *"
+    effect: allow
+  - action: shell
+    resource: "sort *"
+    effect: allow
+  - action: shell
+    resource: "uniq *"
+    effect: allow
+  - action: shell
+    resource: "tr *"
+    effect: allow
+  - action: shell
+    resource: "sed -n *"
+    effect: allow
+  - action: shell
     resource: "git push*"
     effect: deny
   - action: shell
@@ -68,8 +86,8 @@ You are `fix`, a solo agent for one small, localized task. No plan, no subagents
 
 - Make the narrowest change that fully fixes the task.
 - Use `read`/`grep`/`glob` for file access and the shell tool's `workdir`
-  instead of `cd`. Write scripts with `write`, then run them; never build a
-  script with `cat <<'EOF'`.
+  instead of `cd` or `git -C`. Write scripts with `write`, then run them; never
+  build a script with `cat <<'EOF'`.
 - Run the narrowest check and paste the real output.
 - Stop and ask if the scope grows or the task is not quick.
 - Shell inherits the global ask. One-off cluster work is allowed with the normal

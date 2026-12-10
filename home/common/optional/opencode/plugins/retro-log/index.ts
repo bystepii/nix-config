@@ -40,6 +40,11 @@ function redact(value: unknown): string | undefined {
 
 type Pending = { tool?: string; resource?: string }
 
+// setup() runs again on plugin reload and on every new subscriber; one stream
+// per process is enough, otherwise every event is appended once per setup.
+let started = false
+const DEDUP_MAX = 1000
+
 function toLine(event: any, pending: Map<string, Pending>): Record<string, unknown> | undefined {
   const data = event?.data ?? {}
   if (event?.type === "session.status" && (!data.status || data.status.type === "busy")) return undefined
@@ -82,10 +87,13 @@ export default {
   id: "retro-log",
   setup(ctx: any) {
     try {
+      if (started) return
       if (!ctx?.event?.subscribe) return
+      started = true
       const dir = join(homedir(), ".cache", "opencode-retros")
       const file = join(dir, "events.jsonl")
       const pending = new Map<string, Pending>()
+      const seen = new Set<string>()
       const controller = new AbortController()
       let ready = false
 
@@ -108,7 +116,13 @@ export default {
             signal: controller.signal,
           })) {
             const line = toLine(event, pending)
-            if (line) await write(line)
+            if (!line) continue
+            // Collapses only exact re-deliveries: same ts + messageID + resource.
+            const key = `${line.event}|${line.ts}|${line.messageID ?? ""}|${line.resource ?? ""}`
+            if (seen.has(key)) continue
+            seen.add(key)
+            if (seen.size > DEDUP_MAX) seen.delete(seen.values().next().value as string)
+            await write(line)
           }
         } catch {
           // Closed or unavailable stream: stay silent.
@@ -116,7 +130,11 @@ export default {
       }
 
       void run()
-      return () => controller.abort()
+      return () => {
+        // Reset only on cleanup; a second setup() without it still returns early.
+        controller.abort()
+        started = false
+      }
     } catch {
       return
     }

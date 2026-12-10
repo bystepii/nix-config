@@ -97,5 +97,5 @@ Explicitly flag:
 If you find nothing, say so in one line.
 - Read with `read`; search with `grep`/`glob`/`rg`. Shell `head`/`tail`/`grep`/
   `sed -n` only in pipelines; `find` never with `-exec`. Use `workdir`, not
-  `cd`.
+  `cd` or `git -C`.
 - If blocked, report the blocker; do not ask the user. The parent asks.

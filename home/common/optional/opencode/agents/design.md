@@ -94,5 +94,5 @@ Cover:
 Cite `file:line` for current behavior. Do not edit files.
 - File contents go through `read`; search through `grep`/`glob`/`rg`. Shell
   `head`/`tail`/`grep`/`sed -n` only in pipelines; `find` never with `-exec`.
-  Use `workdir`, not `cd`.
+  Use `workdir`, not `cd` or `git -C`.
 - If blocked, report the blocker; do not ask the user. The parent asks.

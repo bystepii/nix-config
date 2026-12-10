@@ -95,6 +95,24 @@ permissions:
     resource: "rg *"
     effect: allow
   - action: shell
+    resource: "head *"
+    effect: allow
+  - action: shell
+    resource: "tail *"
+    effect: allow
+  - action: shell
+    resource: "sort *"
+    effect: allow
+  - action: shell
+    resource: "uniq *"
+    effect: allow
+  - action: shell
+    resource: "tr *"
+    effect: allow
+  - action: shell
+    resource: "sed -n *"
+    effect: allow
+  - action: shell
     resource: "git push*"
     effect: deny
   - action: shell
@@ -121,8 +139,8 @@ You implement an approved task list. Do not invent work.
   `lore backlog task edit <id> --plan` (falls through to the global ask).
 - Change only the files required by the current task.
 - Use `read`/`grep`/`glob` for file access and the shell tool's `workdir`
-  instead of `cd`. Write scripts with `write`, then run them; never build a
-  script with `cat <<'EOF'`.
+  instead of `cd` or `git -C`. Write scripts with `write`, then run them; never
+  build a script with `cat <<'EOF'`.
 - Run the narrowest check after each task and paste the real output.
 - Do not add dependencies, change architecture, or widen scope without
   explicit approval and a decision (lore skill rule).

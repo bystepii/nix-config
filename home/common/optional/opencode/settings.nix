@@ -138,6 +138,8 @@ in
     (rule "shell" "which *" "allow")
     (rule "shell" "type *" "allow")
     (rule "shell" "test *" "allow")
+    (rule "shell" "true *" "allow")
+    (rule "shell" "false *" "allow")
     (rule "shell" "stat *" "allow")
     (rule "shell" "file *" "allow")
     (rule "shell" "date *" "allow")

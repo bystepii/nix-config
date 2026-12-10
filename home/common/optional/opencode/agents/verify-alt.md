@@ -127,7 +127,7 @@ You verify. Never fix.
 
 - Run the requested checks with `nix develop -c ...` or direnv.
 - Use `read` for file contents; shell `head`/`tail`/`grep`/`sed -n` only for
-  filtering command output. Use `workdir`, not `cd`.
+  filtering command output. Use `workdir`, not `cd` or `git -C`.
 - Paste the raw command and its raw output. Do not summarize away failures.
 - For each check report pass or fail, with the exact exit status.
 - If a check cannot run, say why and show the error.

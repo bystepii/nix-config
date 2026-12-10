@@ -53,5 +53,5 @@ Every finding must include `file:line`, why it matters, and the minimal fix.
 Do not apply fixes. Your final message is the report.
 
 If you find nothing, say so in one line.
-- Read with `read`; search with `grep`/`glob`/`rg`. Use `workdir`, not `cd`.
+- Read with `read`; search with `grep`/`glob`/`rg`. Use `workdir`, not `cd` or `git -C`.
 - If blocked, report the blocker; do not ask the user. The parent asks.

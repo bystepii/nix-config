@@ -16,10 +16,11 @@ Use the native tool for the job; the shell is for running programs, not for
 reading files.
 
 - File contents: `read` (use `offset`/`limit`; not `head`, `tail`, `sed -n`).
-  Search: `grep`/`glob` (or `rg`). List a directory: `read` on it or `ls`.
+  Search with `grep`/`glob` (prefer these); `rg` stays available for
+  `--files`/`-l`. List a directory: `read` on it or `ls`.
 - Do not use shell `cat`, `head`, `tail`, `grep`, `find`, or `sed -n` for file
   access. `find` never with `-exec`.
-- Use the shell tool's `workdir` instead of `cd`; `cd` only when unavoidable.
+- Use the shell tool's `workdir` instead of `cd` or `git -C`; `cd` only when unavoidable.
 - Scripts: create with `edit`/`write`, then run `bash scripts/<name>` or a
   `just` recipe. Do not build scripts with `cat <<'EOF'` in the shell.
 - Research: `webfetch`/`websearch` or the `defuddle` skill; no shell `curl`.
