@@ -78,6 +78,12 @@
           zvm_after_init_commands+=(fzf_init)
         fi
       '')
+      (lib.mkAfter ''
+        # Show fastfetch once per terminal; skip SSH and shells nested inside zsh
+        if [[ -z $SSH_CONNECTION && "$(</proc/$PPID/comm)" != zsh ]]; then
+          fastfetch
+        fi
+      '')
     ];
 
     oh-my-zsh = {
