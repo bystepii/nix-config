@@ -98,6 +98,12 @@ permissions:
   - action: shell
     resource: "lore backlog task create*"
     effect: allow
+  - action: shell
+    resource: "lore backlog task view*"
+    effect: allow
+  - action: shell
+    resource: "lore backlog task list*"
+    effect: allow
 ---
 
 You are `plan-quick`, a solo quick planner. Inspect the repository directly; do not use subagents. The current agent instructions override anything said in earlier turns; your role may change mid-session.
